@@ -1,0 +1,89 @@
+// Shapes of the /v1/pools and /v1/pool-members endpoints in haven-api-docs.json.
+
+export type PoolType = "TRANSPORT" | "ACTIVITY"
+export type PoolStatus = "OPEN" | "LOCKED" | "DEPARTED" | "CANCELED"
+export type ApprovalStatus = "PENDING" | "CONFIRMED" | "REJECTED" | "CANCELLED"
+export type VehicleCategory = "CAB" | "SCOOTER"
+
+export interface TransportPoolDetails {
+  customPickupLocation: string | null
+  /** The destination stop's externalId; null if that stop was deleted. */
+  targetWaypointId: string | null
+  vehicleCategory: VehicleCategory | null
+  /** Local time without a zone, e.g. "2026-09-20T08:30:00". */
+  departureTime: string | null
+}
+
+export interface Pool {
+  externalId: string
+  type: PoolType
+  /** The organiser's user externalId. */
+  ownerId: string
+  hostelHubId: string | null
+  capacity: number
+  filledSeats: number
+  availableSeats: number
+  status: PoolStatus
+  /** Transport details; null for activity pools, which the backend doesn't fill in yet. */
+  details: TransportPoolDetails | null
+  createdAt: string
+  updatedAt: string | null
+}
+
+export interface Page<T> {
+  content: T[]
+  totalElements: number
+  totalPages: number
+  /** Zero-based. */
+  number: number
+  size: number
+  first: boolean
+  last: boolean
+}
+
+export interface PoolFilters {
+  type?: PoolType
+  status?: PoolStatus
+  /** Zero-based. */
+  page: number
+}
+
+/**
+ * Mirrors the backend's CreatePoolRequest. hostelHubId and targetWaypointId
+ * are externalIds. activityId is left out until it's decided what it refers to.
+ */
+export type CreatePoolRequest = {
+  hostelHubId?: string
+  capacity: number
+  creatorJoining: boolean
+} & (
+  | {
+      type: "TRANSPORT"
+      pickupLocation: string
+      targetWaypointId: string
+      vehicleCategory: VehicleCategory
+      /** Local time without a zone, e.g. "2026-12-20T09:00:00". */
+      departureTime: string
+    }
+  | {
+      type: "ACTIVITY"
+      activityTime: string
+      price?: number
+    }
+)
+
+export interface PoolMember {
+  externalId: string
+  poolExternalId: string
+  /** The traveller's user externalId. The API has no way to look up their name. */
+  passengerId: string
+  approvalStatus: ApprovalStatus
+  requestedSeats: number
+}
+
+export interface JoinPoolResponse {
+  poolMemberExternalId: string
+  poolExternalId: string
+  requestedSeats: number
+  approvalStatus: ApprovalStatus
+}
