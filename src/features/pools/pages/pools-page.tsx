@@ -3,7 +3,7 @@ import { CarIcon, PlusIcon, SearchXIcon } from "lucide-react"
 import { Link, useSearchParams } from "react-router-dom"
 
 import { PageContainer } from "@/components/layout/page-container"
-import { PageHeader } from "@/components/layout/page-header"
+import { IllustratedHeader } from "@/components/layout/illustrated-header"
 import { EmptyState } from "@/components/shared/empty-state"
 import { Pagination } from "@/components/shared/pagination"
 import { Button } from "@/components/ui/button"
@@ -106,7 +106,8 @@ export function PoolsPage() {
 
   return (
     <PageContainer className="section-stack">
-      <PageHeader
+      <IllustratedHeader
+        scene="road"
         title="Pools"
         description="Share a cab or scooter with travellers from your hostel, and split the cost."
         actions={

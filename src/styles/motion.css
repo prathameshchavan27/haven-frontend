@@ -317,6 +317,98 @@
   animation: haven-stop-in 640ms var(--ease-spring) both;
 }
 
+/* ---- Page scenes ---- */
+
+@keyframes haven-smoke {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  25% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(14px, -46px, 0) scale(1.6);
+  }
+}
+
+@keyframes haven-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+  30% {
+    transform: scale(0.92, 1.08);
+    opacity: 0.85;
+  }
+  60% {
+    transform: scale(1.06, 0.94);
+    opacity: 0.95;
+  }
+}
+
+@keyframes haven-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes haven-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes haven-road {
+  to {
+    stroke-dashoffset: -68;
+  }
+}
+
+/* SVG pieces animate around their own box. */
+@utility svg-origin-center {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@utility svg-origin-bottom {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+@utility animate-smoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: haven-smoke 3.6s ease-out infinite;
+}
+
+@utility animate-flicker {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: haven-flicker 0.9s ease-in-out infinite;
+}
+
+@utility animate-glow {
+  animation: haven-glow 3s ease-in-out infinite;
+}
+
+@utility animate-spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: haven-spin 24s linear infinite;
+}
+
+/* Lane markings that scroll towards the horizon. */
+@utility animate-road {
+  animation: haven-road 1.4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom"
 import { toast } from "sonner"
 
 import { PageContainer } from "@/components/layout/page-container"
-import { PageHeader } from "@/components/layout/page-header"
+import { IllustratedHeader } from "@/components/layout/illustrated-header"
 import { Section } from "@/components/layout/section"
 import { EmptyState } from "@/components/shared/empty-state"
 import { Button } from "@/components/ui/button"
@@ -183,7 +183,8 @@ export function HostelDetailPage() {
     <PageContainer className="section-stack">
       <BackLink />
 
-      <PageHeader
+      <IllustratedHeader
+        scene="lodge"
         title={hostel.hostelName}
         description={
           <span className="inline-flex items-center gap-2">

@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 import { cn } from "@/lib/utils"
 
 interface JourneyBannerProps {
@@ -50,20 +51,6 @@ function trailPoints(dayCount: number): Point[] {
     const wander = i === 0 || i === segments ? 0 : Math.sin(i * 1.9) * 22
     return { x: startX + t * (endX - startX), y: climb + wander }
   })
-}
-
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = React.useState(
-    () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-  )
-  React.useEffect(() => {
-    const query = window.matchMedia?.("(prefers-reduced-motion: reduce)")
-    if (!query) return
-    const onChange = () => setReduced(query.matches)
-    query.addEventListener("change", onChange)
-    return () => query.removeEventListener("change", onChange)
-  }, [])
-  return reduced
 }
 
 /**

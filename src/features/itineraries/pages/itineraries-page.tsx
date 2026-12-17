@@ -3,7 +3,7 @@ import { PlusIcon, RouteIcon, SearchXIcon } from "lucide-react"
 import { Link, useSearchParams } from "react-router-dom"
 
 import { PageContainer } from "@/components/layout/page-container"
-import { PageHeader } from "@/components/layout/page-header"
+import { IllustratedHeader } from "@/components/layout/illustrated-header"
 import { EmptyState } from "@/components/shared/empty-state"
 import { ItineraryCard } from "@/components/shared/itinerary-card"
 import { Button } from "@/components/ui/button"
@@ -136,7 +136,8 @@ export function ItinerariesPage() {
 
   return (
     <PageContainer className="section-stack">
-      <PageHeader
+      <IllustratedHeader
+        scene="trails"
         title="Itineraries"
         description="Day-by-day trip plans from the Haven community. Copy one to make it your own."
         actions={newButton}
