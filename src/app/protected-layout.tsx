@@ -1,5 +1,5 @@
 import { BedDoubleIcon, CarIcon, HomeIcon, RouteIcon } from "lucide-react"
-import { Outlet } from "react-router-dom"
+import { Outlet, useLocation } from "react-router-dom"
 
 import { AppHeader, type NavItem } from "@/components/layout/app-header"
 import { AccountMenu } from "@/features/auth/components/account-menu"
@@ -13,11 +13,16 @@ const navItems: NavItem[] = [
 
 /** Shell for every signed-in page. */
 export function ProtectedLayout() {
+  const { pathname } = useLocation()
+
   return (
     <>
       <AppHeader items={navItems} actions={<AccountMenu />} />
       <main className="py-6 md:py-8">
-        <Outlet />
+        {/* Keyed by path so each page plays its entrance on navigation. */}
+        <div key={pathname} className="animate-page-in">
+          <Outlet />
+        </div>
       </main>
     </>
   )

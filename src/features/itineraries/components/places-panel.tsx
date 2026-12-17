@@ -125,7 +125,7 @@ export function PlacesPanel({ region }: { region: number | undefined }) {
           }
         />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="stagger-children grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((place) => (
             <li key={place.key}>
               <PlaceCard place={place} />

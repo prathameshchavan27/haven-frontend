@@ -32,7 +32,7 @@ export function CapacityIndicator({
         className="h-2 overflow-hidden rounded-full bg-muted"
       >
         <div
-          className="h-full rounded-full bg-primary"
+          className="h-full animate-grow-x rounded-full bg-primary transition-[width] duration-700 ease-out"
           style={{ width: `${total ? (taken / total) * 100 : 0}%` }}
         />
       </div>

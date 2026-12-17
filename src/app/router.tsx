@@ -3,7 +3,6 @@ import {
     Navigate,
   } from "react-router-dom";
 
-  import App from "../App";
   import {
     PublicOnlyRoute,
     RequireAuth,
@@ -34,7 +33,13 @@ import {
         {
           element: <ProtectedLayout />,
           children: [
-            { path: "/", element: <App /> },
+            {
+              path: "/",
+              lazy: () =>
+                import("../features/home/pages/home-page").then((module) => ({
+                  Component: module.HomePage,
+                })),
+            },
             {
               path: "/itineraries",
               lazy: () =>

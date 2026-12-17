@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @import "./styles/theme.css";
+@import "./styles/motion.css";
 
 /* Haven is light only. This stops `dark:` classes from following the OS theme. */
 @custom-variant dark (&:is(.dark *));
