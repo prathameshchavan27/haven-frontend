@@ -2,7 +2,7 @@ import { CircleAlertIcon, MapPinIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { PageContainer } from "@/components/layout/page-container"
-import { PageHeader } from "@/components/layout/page-header"
+import { IllustratedHeader } from "@/components/layout/illustrated-header"
 import { IconText } from "@/components/shared/icon-text"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -66,7 +66,8 @@ export function ProfilePage() {
 
   return (
     <PageContainer className="max-w-2xl space-y-6">
-      <PageHeader
+      <IllustratedHeader
+        scene="explorer"
         title="Your profile"
         description="Where you're from and how you like to travel."
       />

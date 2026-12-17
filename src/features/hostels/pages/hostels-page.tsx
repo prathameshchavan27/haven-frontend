@@ -3,7 +3,7 @@ import { BedDoubleIcon, PlusIcon, SearchXIcon } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import { PageContainer } from "@/components/layout/page-container"
-import { PageHeader } from "@/components/layout/page-header"
+import { IllustratedHeader } from "@/components/layout/illustrated-header"
 import { EmptyState } from "@/components/shared/empty-state"
 import { HostelCard } from "@/components/shared/hostel-card"
 import { Button } from "@/components/ui/button"
@@ -85,7 +85,8 @@ export function HostelsPage() {
 
   return (
     <PageContainer className="section-stack">
-      <PageHeader
+      <IllustratedHeader
+        scene="cabins"
         title="Hostels"
         description="Each hostel gets a board guests can scan to find rides and activities."
         actions={<AddHostelButton />}
