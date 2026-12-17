@@ -34,6 +34,8 @@ import { useAuth } from "@/features/auth/hooks/auth-context"
 import { getApiErrorMessage, getErrorStatus } from "@/lib/api-error"
 
 import { DaySection, type DaySectionActions } from "../components/day-section"
+import { JourneyBanner } from "../components/journey-banner"
+import { JourneyTrail } from "../components/journey-trail"
 import { ItineraryForm } from "../components/itinerary-form"
 import {
   WaypointDialog,
@@ -134,7 +136,8 @@ export function ItineraryDetailPage() {
     )
   }
 
-  // The backend returns private itineraries to anyone, so hide them here.
+  // The backend now answers 404 for other people's private itineraries;
+  // this check stays as a fallback for older backends.
   const hidden = itinerary?.visibility === "PRIVATE" && !isOwner
   if (query.isError || !itinerary || hidden) {
     const notFound = hidden || getErrorStatus(query.error) === 404
@@ -236,11 +239,14 @@ export function ItineraryDetailPage() {
     <PageContainer className="section-stack">
       <BackLink />
 
-      {itinerary.imgUrl && (
+      {/* The creator's own photo wins; otherwise a trail map of the trip. */}
+      {itinerary.imgUrl ? (
         <MediaFrame
           src={itinerary.imgUrl}
           className="overflow-hidden rounded-xl"
         />
+      ) : (
+        <JourneyBanner dayCount={itinerary.days.length} stopCount={stopCount} />
       )}
 
       <div className="space-y-4">
@@ -287,30 +293,41 @@ export function ItineraryDetailPage() {
         </div>
       </div>
 
-      {itinerary.days.length === 0 ? (
-        <EmptyState
-          icon={CalendarDaysIcon}
-          title={isOwner ? "Plan your first day" : "No days planned yet"}
-          description={
-            isOwner
-              ? "Add a day, then fill it with the places you'll visit."
-              : "The creator hasn't added any days to this itinerary."
-          }
-          action={isOwner ? addDayButton : undefined}
-        />
-      ) : (
-        <div className="section-stack">
-          {itinerary.days.map((day, index) => (
-            <DaySection
-              key={day.externalId}
-              day={day}
-              position={index + 1}
-              actions={isOwner ? dayActions : undefined}
-              isReordering={reorder.isPending}
-            />
-          ))}
-        </div>
-      )}
+      <JourneyTrail
+        start={{
+          title: "Trailhead",
+          description: isOwner
+            ? "Your journey starts here. Add days, then the stops along the way."
+            : "Follow the trail day by day.",
+        }}
+        finish={
+          itinerary.days.length === 0
+            ? {
+                title: isOwner ? "Plan your first day" : "No days planned yet",
+                description: isOwner
+                  ? "Add a day, then fill it with the places you'll visit."
+                  : "The creator hasn't added any days to this itinerary.",
+                action: isOwner ? addDayButton : undefined,
+              }
+            : {
+                title: "End of the trail",
+                description: `${plural(itinerary.days.length, "day")} · ${plural(stopCount, "stop")}${
+                  isOwner ? ". Keep going?" : ""
+                }`,
+                action: isOwner ? addDayButton : undefined,
+              }
+        }
+      >
+        {itinerary.days.map((day, index) => (
+          <DaySection
+            key={day.externalId}
+            day={day}
+            position={index + 1}
+            actions={isOwner ? dayActions : undefined}
+            isReordering={reorder.isPending}
+          />
+        ))}
+      </JourneyTrail>
 
       {isOwner && (
         <>

@@ -21,11 +21,11 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center rounded-xl border border-dashed border-border bg-surface px-6 py-12 text-center",
+        "flex animate-fade-up flex-col items-center rounded-xl border border-dashed border-border bg-surface px-6 py-12 text-center",
         className
       )}
     >
-      <div className="flex size-12 items-center justify-center rounded-full bg-secondary-subtle text-primary">
+      <div className="flex size-12 animate-float items-center justify-center rounded-full bg-secondary-subtle text-primary">
         <Icon aria-hidden className="size-6" />
       </div>
       <p className="mt-4 type-card-title">{title}</p>

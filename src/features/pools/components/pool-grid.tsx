@@ -40,7 +40,7 @@ export function PoolGrid({ pools, showHostel = true, busy = false }: PoolGridPro
 
   return (
     <ul
-      className="grid gap-6 transition-opacity sm:grid-cols-2 lg:grid-cols-3 aria-busy:opacity-60"
+      className="stagger-children grid gap-6 transition-opacity sm:grid-cols-2 lg:grid-cols-3 aria-busy:opacity-60"
       aria-busy={busy}
     >
       {pools.map((pool) => {

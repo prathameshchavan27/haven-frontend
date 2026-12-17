@@ -7,8 +7,6 @@ import {
   Trash2Icon,
 } from "lucide-react"
 
-import { ItineraryDay } from "@/components/shared/itinerary-day"
-import { WaypointCard } from "@/components/shared/waypoint-card"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -19,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 import { getExtraNotes, getNoteText } from "../notes"
+import { JourneyDay, JourneyStop } from "./journey-trail"
 import type { ItineraryDay as Day, Waypoint } from "../types"
 
 export interface DaySectionActions {
@@ -66,8 +65,9 @@ export function DaySection({ day, position, actions, isReordering }: DaySectionP
   const stops = day.waypoints
 
   return (
-    <ItineraryDay
-      dayNumber={position}
+    <JourneyDay
+      position={position}
+      stopCount={stops.length}
       emptyMessage={
         actions ? "No stops yet. Add the first place you'll visit." : "Nothing planned for this day yet."
       }
@@ -99,7 +99,7 @@ export function DaySection({ day, position, actions, isReordering }: DaySectionP
       }
     >
       {stops.map((waypoint, index) => (
-        <WaypointCard
+        <JourneyStop
           key={waypoint.externalId}
           position={index + 1}
           name={waypoint.locationName}
@@ -151,6 +151,6 @@ export function DaySection({ day, position, actions, isReordering }: DaySectionP
           }
         />
       ))}
-    </ItineraryDay>
+    </JourneyDay>
   )
 }

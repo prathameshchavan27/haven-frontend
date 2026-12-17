@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 
+import { applyServerFieldErrors } from "@/lib/form-errors"
+
 import { getSignupError } from "../api/auth-errors"
 import { AuthLayout } from "../components/auth-layout"
 import { PasswordInput } from "../components/password-input"
@@ -42,6 +44,11 @@ export function SignupPage() {
       await signup(values)
     } catch (error) {
       const signupError = getSignupError(error)
+      if (
+        applyServerFieldErrors(error, setError, ["username", "email", "password"])
+      ) {
+        return
+      }
       if (signupError.field) {
         setError(
           signupError.field,

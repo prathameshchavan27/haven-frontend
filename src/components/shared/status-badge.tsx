@@ -28,9 +28,17 @@ interface StatusBadgeProps {
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
   const { label, variant } = statuses[status]
+  // A pulsing dot marks states that are still live.
+  const live = status === "open" || status === "pending"
 
   return (
     <Badge variant={variant} className={className}>
+      {live && (
+        <span aria-hidden className="relative flex size-1.5">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-current opacity-60" />
+          <span className="relative inline-flex size-1.5 rounded-full bg-current" />
+        </span>
+      )}
       {label}
     </Badge>
   )

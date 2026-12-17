@@ -26,7 +26,7 @@ export const itinerariesApi = {
       .get<ItinerarySummary[]>(base)
       .then((response) => assertResponse(response.data, isList)),
 
-  /** Includes private itineraries, so callers must filter. */
+  /** Public itineraries plus the caller's own private ones (filtered again client-side). */
   listByState: (stateId: number) =>
     apiClient
       .get<ItinerarySummary[]>(`${base}/state/${stateId}`)

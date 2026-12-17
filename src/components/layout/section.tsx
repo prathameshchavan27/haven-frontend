@@ -21,7 +21,7 @@ export function Section({
   const titleId = React.useId()
 
   return (
-    <section aria-labelledby={titleId} className={cn("space-y-6", className)}>
+    <section aria-labelledby={titleId} className={cn("animate-fade-up space-y-6", className)}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <h2 id={titleId} className="type-section-title">

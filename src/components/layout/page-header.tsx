@@ -18,7 +18,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between",
+        "flex animate-fade-up flex-col gap-4 sm:flex-row sm:items-start sm:justify-between",
         className
       )}
     >
@@ -31,7 +31,7 @@ export function PageHeader({
         )}
       </div>
       {actions && (
-        <div className="flex shrink-0 flex-wrap gap-3">{actions}</div>
+        <div className="flex shrink-0 animate-fade-up flex-wrap gap-3 [--stagger-index:2]">{actions}</div>
       )}
     </header>
   )

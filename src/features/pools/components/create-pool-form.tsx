@@ -13,6 +13,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
 import { HostelSelect } from "@/features/hostels/components/hostel-select"
 
+import { applyServerFieldErrors } from "@/lib/form-errors"
+
 import { getCreatePoolError } from "../api/pool-errors"
 
 import {
@@ -137,6 +139,13 @@ export function CreatePoolForm({ defaultHostelId = "", onSubmit, onCancel }: Cre
     try {
       await onSubmit(values)
     } catch (error) {
+      if (
+        applyServerFieldErrors(error, setError, ["type", "capacity", "departureTime", "hostelId"], {
+          hostelHubId: "hostelId",
+        })
+      ) {
+        return
+      }
       const createError = getCreatePoolError(error, values.hostelId)
       if (createError.field) {
         setError(createError.field, { message: createError.message }, { shouldFocus: true })

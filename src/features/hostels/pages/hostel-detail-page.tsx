@@ -27,6 +27,7 @@ import {
   isHostelNotFound,
   useHostel,
   useHostelPools,
+  useHostels,
   useUpdateHostel,
 } from "../hooks/use-hostels"
 import type { Hostel } from "../types"
@@ -131,6 +132,11 @@ export function HostelDetailPage() {
   const { hostelId = "" } = useParams()
   const query = useHostel(hostelId)
   const hostel = query.data
+  // Only the owner may edit; the hostels list holds just the caller's own.
+  const ownHostels = useHostels()
+  const isOwner = Boolean(
+    ownHostels.data?.some((own) => own.externalId === hostelId)
+  )
 
   if (query.isPending) {
     return (
@@ -188,7 +194,7 @@ export function HostelDetailPage() {
         actions={
           <>
             <HostelStatusBadge status={hostel.status} />
-            <EditHostelDialog hostel={hostel} />
+            {isOwner && <EditHostelDialog hostel={hostel} />}
           </>
         }
       />
