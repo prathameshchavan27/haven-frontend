@@ -51,7 +51,7 @@ export function useItineraries(
       stateId === undefined
         ? itinerariesApi.list()
         : itinerariesApi.listByState(stateId),
-    // The by-state endpoint returns other people's private itineraries too.
+    // The backend hides other people's private itineraries; kept as a fallback.
     select: (items: ItinerarySummary[]) =>
       items.filter(
         (item) =>

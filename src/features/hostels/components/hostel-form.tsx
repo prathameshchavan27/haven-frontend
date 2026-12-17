@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { getApiErrorMessage, getErrorStatus } from "@/lib/api-error"
+import { applyServerFieldErrors } from "@/lib/form-errors"
 
 import { hostelSchema, type HostelValues } from "../schemas"
 
@@ -22,7 +23,7 @@ interface HostelFormProps {
 
 function getHostelFormError(error: unknown) {
   if (getErrorStatus(error) === 403) {
-    return "You don't have permission to change this hostel."
+    return "Only the hostel's owner can change it."
   }
   return getApiErrorMessage(error, "We couldn't save the hostel. Please try again.")
 }
@@ -39,6 +40,7 @@ export function HostelForm({
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm<HostelValues>({
     resolver: zodResolver(hostelSchema),
@@ -50,6 +52,7 @@ export function HostelForm({
     try {
       await onSubmit(values)
     } catch (error) {
+      if (applyServerFieldErrors(error, setError, ["hostelName", "cityLocation"])) return
       setFormError(getHostelFormError(error))
     }
   }

@@ -1,7 +1,8 @@
 import { z } from "zod"
 
-// The backend doesn't validate these, so the limits come from its columns:
-// email varchar(100), username varchar(50). bcrypt ignores bytes past 72.
+// The backend checks only required fields, email format and an 8-character
+// password minimum; the rest come from its columns: email varchar(100),
+// username varchar(50). bcrypt ignores bytes past 72.
 
 const email = z
   .string()
