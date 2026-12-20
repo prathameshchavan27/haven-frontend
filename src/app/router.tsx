@@ -7,16 +7,26 @@ import {
     PublicOnlyRoute,
     RequireAuth,
   } from "../features/auth/components/route-guards";
-  import { LoginPage } from "../features/auth/pages/login-page";
-  import { SignupPage } from "../features/auth/pages/signup-page";
   import { ProtectedLayout } from "./protected-layout";
 
   export const router = createBrowserRouter([
     {
       element: <PublicOnlyRoute />,
       children: [
-        { path: "/login", element: <LoginPage /> },
-        { path: "/signup", element: <SignupPage /> },
+        {
+          path: "/login",
+          lazy: () =>
+            import("../features/auth/pages/login-page").then((module) => ({
+              Component: module.LoginPage,
+            })),
+        },
+        {
+          path: "/signup",
+          lazy: () =>
+            import("../features/auth/pages/signup-page").then((module) => ({
+              Component: module.SignupPage,
+            })),
+        },
       ],
     },
     {

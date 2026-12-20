@@ -39,6 +39,21 @@ function rememberSession(active: boolean) {
 
 const signedOut: AuthState = { status: "unauthenticated", user: null }
 
+/*
+ * One restore at a time, shared by every caller. StrictMode runs effects twice
+ * in development; without this each run would fetch the profile.
+ */
+let restoreRequest: Promise<UserProfile | null> | null = null
+
+function restoreSession() {
+  restoreRequest ??= refreshAccessToken()
+    .then((token) => (token ? authApi.getProfile() : null))
+    .finally(() => {
+      restoreRequest = null
+    })
+  return restoreRequest
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient()
   const [state, setState] = React.useState<AuthState>(() =>
@@ -61,8 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!hasSession()) return
     let cancelled = false
 
-    refreshAccessToken()
-      .then((token) => (token ? authApi.getProfile() : null))
+    restoreSession()
       .then((user) => {
         if (cancelled) return
         if (user) setState({ status: "authenticated", user })
