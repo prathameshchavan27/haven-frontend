@@ -75,8 +75,10 @@ export type CreatePoolRequest = {
 export interface PoolMember {
   externalId: string
   poolExternalId: string
-  /** The traveller's user externalId. The API has no way to look up their name. */
+  /** The traveller's user externalId. */
   passengerId: string
+  /** Missing from older backends. */
+  username?: string | null
   approvalStatus: ApprovalStatus
   requestedSeats: number
 }
