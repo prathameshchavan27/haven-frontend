@@ -97,3 +97,28 @@ export function useApproveMember(poolId: string) {
     onSettled: invalidate,
   })
 }
+
+export function useRejectMember(poolId: string) {
+  const invalidate = useInvalidatePool(poolId)
+  return useMutation({
+    mutationFn: poolsApi.rejectMember,
+    onSettled: invalidate,
+  })
+}
+
+export type PoolTransition = "lock" | "depart" | "cancel"
+
+const transitions = {
+  lock: poolsApi.lockPool,
+  depart: poolsApi.departPool,
+  cancel: poolsApi.cancelPool,
+} satisfies Record<PoolTransition, (poolId: string) => Promise<void>>
+
+/** Moves the pool through its lifecycle. Organiser only. */
+export function usePoolTransition(poolId: string) {
+  const invalidate = useInvalidatePool(poolId)
+  return useMutation({
+    mutationFn: (transition: PoolTransition) => transitions[transition](poolId),
+    onSettled: invalidate,
+  })
+}
