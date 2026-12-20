@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { useAuthLink } from "@/features/auth/components/route-guards"
 import { useAuth } from "@/features/auth/hooks/auth-context"
 import { getApiErrorMessage, getErrorStatus } from "@/lib/api-error"
 
@@ -95,6 +96,7 @@ export function ItineraryDetailPage() {
   const { itineraryId = "" } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const login = useAuthLink()
   const query = useItinerary(itineraryId)
 
   const updateItinerary = useUpdateItinerary(itineraryId)
@@ -262,6 +264,13 @@ export function ItineraryDetailPage() {
                 </Button>
                 {addDayButton}
               </>
+            ) : !user ? (
+              <Button asChild>
+                <Link to={login.to} state={login.state}>
+                  <CopyIcon aria-hidden />
+                  Log in to copy
+                </Link>
+              </Button>
             ) : (
               <Button onClick={handleClone} disabled={cloneItinerary.isPending}>
                 {cloneItinerary.isPending ? <Spinner aria-hidden /> : <CopyIcon aria-hidden />}

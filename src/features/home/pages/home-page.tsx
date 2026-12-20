@@ -242,16 +242,17 @@ function ExploreItineraries({ userId }: { userId?: string }) {
   )
 }
 
-/** The signed-in home: a welcome, headline numbers and what's happening. */
+/** A welcome, headline numbers and what's happening. Guests see community totals. */
 export function HomePage() {
   const { user } = useAuth()
   const openPools = usePools({ status: "OPEN", page: 0 })
   const itineraries = useItineraries()
+  // Signed in, this lists only the user's own hostels; for guests, all of them.
   const hostels = useHostels()
 
-  const myItineraries = itineraries.data?.filter(
-    (item) => item.creatorExternalId === user?.externalId
-  ).length
+  const itineraryCount = user
+    ? itineraries.data?.filter((item) => item.creatorExternalId === user.externalId).length
+    : itineraries.data?.filter((item) => item.visibility === "PUBLIC").length
 
   return (
     <PageContainer className="section-stack">
@@ -267,14 +268,14 @@ export function HomePage() {
           to="/pools?status=OPEN"
         />
         <StatTile
-          label="Your itineraries"
-          value={myItineraries}
+          label={user ? "Your itineraries" : "Public itineraries"}
+          value={itineraryCount}
           failed={itineraries.isError}
           icon={RouteIcon}
-          to="/itineraries?tab=mine"
+          to={user ? "/itineraries?tab=mine" : "/itineraries"}
         />
         <StatTile
-          label="Your hostels"
+          label={user ? "Your hostels" : "Hostels"}
           value={hostels.data?.length}
           failed={hostels.isError}
           icon={BedDoubleIcon}

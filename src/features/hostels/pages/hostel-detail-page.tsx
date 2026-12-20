@@ -16,6 +16,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useAuth } from "@/features/auth/hooks/auth-context"
 import { PoolGrid, PoolGridSkeleton } from "@/features/pools/components/pool-grid"
 import { getApiErrorMessage } from "@/lib/api-error"
 
@@ -132,10 +133,12 @@ export function HostelDetailPage() {
   const { hostelId = "" } = useParams()
   const query = useHostel(hostelId)
   const hostel = query.data
-  // Only the owner may edit; the hostels list holds just the caller's own.
-  const ownHostels = useHostels()
+  const { user } = useAuth()
+  // Only the owner may edit; signed in, the hostels list holds just the
+  // caller's own. Guests get every hostel, so they're never the owner.
+  const ownHostels = useHostels({ enabled: Boolean(user) })
   const isOwner = Boolean(
-    ownHostels.data?.some((own) => own.externalId === hostelId)
+    user && ownHostels.data?.some((own) => own.externalId === hostelId)
   )
 
   if (query.isPending) {

@@ -80,9 +80,11 @@ apiClient.interceptors.response.use(undefined, async (error: AxiosError) => {
 
   // An expired or invalid access token comes back as 401. Auth endpoints
   // also use 401 for wrong credentials, so they are never retried.
+  // Guests have no session to refresh, so their 401s go straight through.
   if (
     error.response?.status !== 401 ||
     !request ||
+    !request.headers.Authorization ||
     request._retried ||
     request.url?.startsWith("/v1/auth/")
   ) {
