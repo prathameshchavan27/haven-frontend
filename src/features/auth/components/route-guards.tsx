@@ -1,10 +1,16 @@
-import { Navigate, Outlet, useLocation, type Location } from "react-router-dom"
+import { Navigate, Outlet, useLocation, type Location, type To } from "react-router-dom"
 
 import { Spinner } from "@/components/ui/spinner"
 
 import { useAuth } from "../hooks/auth-context"
 
+export type AuthView = "login" | "signup"
+
+/** The search parameter that opens the login or signup dialog. */
+export const AUTH_PARAM = "auth"
+
 export interface RedirectState {
+  /** A login-only page the guest tried to open; shown after logging in. */
   from?: Location
 }
 
@@ -19,7 +25,31 @@ function SessionCheck() {
   )
 }
 
-/** Renders child routes only for logged-in users. */
+/** The current page with the login or signup dialog open over it. */
+export function useAuthLink(view: AuthView = "login"): { to: To; state: unknown } {
+  const location = useLocation()
+  const search = new URLSearchParams(location.search)
+  search.set(AUTH_PARAM, view)
+  return {
+    to: { pathname: location.pathname, search: `?${search}`, hash: location.hash },
+    state: location.state,
+  }
+}
+
+/**
+ * Waits for a reload's session check before rendering pages anyone can open,
+ * so they don't flash the logged-out view for a signed-in user.
+ */
+export function SessionReady() {
+  const { status } = useAuth()
+  if (status === "loading") return <SessionCheck />
+  return <Outlet />
+}
+
+/**
+ * Renders child routes only for logged-in users. Guests go home with the
+ * login dialog open, and on to the page they wanted once logged in.
+ */
 export function RequireAuth() {
   const { status } = useAuth()
   const location = useLocation()
@@ -28,7 +58,7 @@ export function RequireAuth() {
   if (status === "unauthenticated") {
     return (
       <Navigate
-        to="/login"
+        to={{ pathname: "/", search: `?${AUTH_PARAM}=login` }}
         replace
         state={{ from: location } satisfies RedirectState}
       />
@@ -37,15 +67,14 @@ export function RequireAuth() {
   return <Outlet />
 }
 
-/** Login and signup: sends logged-in users back where they came from. */
-export function PublicOnlyRoute() {
-  const { status } = useAuth()
+/** Old /login and /signup links open the dialog instead. */
+export function AuthRedirect({ view }: { view: AuthView }) {
   const location = useLocation()
-  const from = (location.state as RedirectState | null)?.from
-
-  if (status === "loading") return <SessionCheck />
-  if (status === "authenticated") {
-    return <Navigate to={from ?? "/"} replace />
-  }
-  return <Outlet />
+  return (
+    <Navigate
+      to={{ pathname: "/", search: `?${AUTH_PARAM}=${view}` }}
+      replace
+      state={location.state}
+    />
+  )
 }

@@ -1,5 +1,6 @@
 import * as React from "react"
-import { CircleAlertIcon, PartyPopperIcon, UsersIcon } from "lucide-react"
+import { CircleAlertIcon, LogInIcon, PartyPopperIcon, UsersIcon } from "lucide-react"
+import { Link } from "react-router-dom"
 import { toast } from "sonner"
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { useAuthLink } from "@/features/auth/components/route-guards"
 import { useAuth } from "@/features/auth/hooks/auth-context"
 import { getApiErrorMessage } from "@/lib/api-error"
 
@@ -148,6 +150,29 @@ function JoinForm({ pool }: { pool: Pool }) {
   )
 }
 
+function GuestJoin({ pool }: { pool: Pool }) {
+  const login = useAuthLink()
+  const open = pool.status === "OPEN" && pool.availableSeats > 0
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">
+        {open
+          ? "Log in or sign up to ask the organiser for a seat."
+          : "This pool isn't taking requests right now."}
+      </p>
+      {open && (
+        <Button asChild className="w-full" size="lg">
+          <Link to={login.to} state={login.state}>
+            <LogInIcon aria-hidden />
+            Log in to join
+          </Link>
+        </Button>
+      )}
+    </div>
+  )
+}
+
 export function JoinPoolPanel({ pool }: { pool: Pool }) {
   const { user } = useAuth()
   const isOwner = user?.externalId === pool.ownerId
@@ -167,7 +192,9 @@ export function JoinPoolPanel({ pool }: { pool: Pool }) {
     membership && (membership.approvalStatus === "PENDING" || membership.approvalStatus === "CONFIRMED")
 
   let body: React.ReactNode
-  if (myMembership.isPending) {
+  if (!user) {
+    body = <GuestJoin pool={pool} />
+  } else if (myMembership.isPending) {
     body = (
       <div role="status" aria-label="Loading your request" className="space-y-3">
         <Skeleton className="h-5 w-1/2" />
@@ -217,7 +244,7 @@ export function JoinPoolPanel({ pool }: { pool: Pool }) {
           <CardTitle>
             <h2>Join this pool</h2>
           </CardTitle>
-          {!active && pool.status === "OPEN" && myMembership.isSuccess && (
+          {!active && pool.status === "OPEN" && (myMembership.isSuccess || !user) && (
             <CardDescription>{plural(pool.availableSeats, "seat")} free</CardDescription>
           )}
         </CardHeader>
