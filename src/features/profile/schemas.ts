@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+import { genderValues } from "./genders"
 import { travelTagValues } from "./travel-tags"
 
 // The backend doesn't validate requests and the hometown column's length
@@ -15,6 +16,7 @@ export const profileSchema = z.object({
   travelTags: z
     .array(z.enum(travelTagValues))
     .min(1, "Pick at least one tag that describes how you travel."),
+  gender: z.enum(genderValues).optional(),
 })
 
 export type ProfileValues = z.infer<typeof profileSchema>
