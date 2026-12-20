@@ -26,6 +26,7 @@ import { useCancelMembership, useJoinPool, useMyMembership } from "../hooks/use-
 import type { Pool, PoolMember } from "../types"
 import { PoolOwnerActions } from "./pool-owner-actions"
 import { PoolRequestsPanel } from "./pool-requests-panel"
+import { PoolTravellersCard } from "./pool-travellers-card"
 
 /** Seats one person can ask for: their own plus a few friends. */
 const MAX_SEATS_PER_REQUEST = 4
@@ -210,16 +211,19 @@ export function JoinPoolPanel({ pool }: { pool: Pool }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>Join this pool</h2>
-        </CardTitle>
-        {!active && pool.status === "OPEN" && myMembership.isSuccess && (
-          <CardDescription>{plural(pool.availableSeats, "seat")} free</CardDescription>
-        )}
-      </CardHeader>
-      <CardContent>{body}</CardContent>
-    </Card>
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Join this pool</h2>
+          </CardTitle>
+          {!active && pool.status === "OPEN" && myMembership.isSuccess && (
+            <CardDescription>{plural(pool.availableSeats, "seat")} free</CardDescription>
+          )}
+        </CardHeader>
+        <CardContent>{body}</CardContent>
+      </Card>
+      <PoolTravellersCard pool={pool} />
+    </div>
   )
 }

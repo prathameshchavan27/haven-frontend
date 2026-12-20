@@ -7,12 +7,15 @@ import { FormField } from "@/components/shared/form-field"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Spinner } from "@/components/ui/spinner"
 import type { UserProfile } from "@/features/auth/types"
 import { RegionSelect } from "@/features/masterdata/components/region-select"
 import { useRegions } from "@/features/masterdata/hooks/use-regions"
 import { getApiErrorMessage } from "@/lib/api-error"
 
+import { genders } from "../genders"
 import { profileSchema, type ProfileValues } from "../schemas"
 import { travelTagValues, type TravelTag } from "../travel-tags"
 import { TravelTagPicker } from "./travel-tag-picker"
@@ -41,6 +44,8 @@ export function ProfileForm({ profile, submitLabel, onSubmit }: ProfileFormProps
   const [formError, setFormError] = React.useState<string | null>(null)
   const stateId = useProfileStateId(profile)
   const tagsHintId = React.useId()
+  const genderId = React.useId()
+  const genderHintId = React.useId()
 
   const {
     register,
@@ -56,6 +61,7 @@ export function ProfileForm({ profile, submitLabel, onSubmit }: ProfileFormProps
       hometown: profile.hometown ?? "",
       stateId,
       travelTags: profile.travelTags.filter(isTravelTag),
+      gender: profile.gender ?? undefined,
     },
   })
 
@@ -122,6 +128,41 @@ export function ProfileForm({ profile, submitLabel, onSubmit }: ProfileFormProps
           />
         )}
       </FormField>
+
+      <fieldset className="space-y-3" aria-describedby={genderHintId}>
+        <legend className="mb-1 text-sm font-medium">
+          Gender <span className="font-normal text-muted-foreground">(optional)</span>
+        </legend>
+        <p id={genderHintId} className="text-sm text-muted-foreground">
+          Helps travellers find pools they're comfortable joining.
+        </p>
+        <Controller
+          control={control}
+          name="gender"
+          render={({ field }) => (
+            <RadioGroup
+              value={field.value ?? ""}
+              onValueChange={field.onChange}
+              disabled={isSubmitting}
+              className="flex flex-wrap gap-2"
+            >
+              {genders.map((gender) => {
+                const id = `${genderId}-${gender.value}`
+                return (
+                  <Label
+                    key={gender.value}
+                    htmlFor={id}
+                    className="flex min-h-(--control-height) cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface px-3 font-normal transition-colors hover:bg-muted has-data-checked:border-primary has-data-checked:bg-secondary-subtle"
+                  >
+                    <RadioGroupItem id={id} value={gender.value} />
+                    {gender.label}
+                  </Label>
+                )
+              })}
+            </RadioGroup>
+          )}
+        />
+      </fieldset>
 
       <fieldset className="space-y-3" aria-describedby={tagsHintId}>
         <legend className="mb-1 text-sm font-medium">

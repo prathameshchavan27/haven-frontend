@@ -18,13 +18,10 @@ function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? "" : "s"}`
 }
 
-/**
- * The API returns only a user ID for each member, so travellers get a short,
- * stable code from it until it returns their names.
- */
+/** Older backends send no username, so fall back to a short, stable code. */
 function memberLabel(member: PoolMember, ownerId: string) {
   if (member.passengerId === ownerId) return "You (organiser)"
-  return `Traveller ${member.passengerId.slice(0, 4).toUpperCase()}`
+  return member.username || `Traveller ${member.passengerId.slice(0, 4).toUpperCase()}`
 }
 
 const statusBadge: Record<ApprovalStatus, "pending" | "confirmed" | "rejected" | "cancelled"> = {
@@ -46,7 +43,9 @@ function MemberRow({
   return (
     <li className="flex items-center gap-3 py-3">
       <Avatar size="sm">
-        <AvatarFallback>{label.startsWith("You") ? "Y" : label.slice(-4, -3)}</AvatarFallback>
+        <AvatarFallback>
+          {label.startsWith("You") ? "Y" : member.username ? Array.from(member.username)[0]?.toUpperCase() : label.slice(-4, -3)}
+        </AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium">{label}</p>

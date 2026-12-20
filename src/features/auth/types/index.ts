@@ -1,3 +1,5 @@
+import type { Gender } from "@/features/profile/genders"
+
 // Shapes of the /v1/auth and /v1/users/profile endpoints in haven-api-docs.json.
 
 export interface LoginRequest {
@@ -33,4 +35,6 @@ export interface UserProfile {
   countryIso: string | null
   isProfileComplete: boolean
   travelTags: string[]
+  /** Optional; null until the user picks one. Missing from older backends. */
+  gender?: Gender | null
 }
