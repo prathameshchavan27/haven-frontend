@@ -24,6 +24,7 @@ import { getCancelErrorMessage, getJoinError } from "../api/pool-errors"
 import { isPastDeparture } from "../format"
 import { useCancelMembership, useJoinPool, useMyMembership } from "../hooks/use-pools"
 import type { Pool, PoolMember } from "../types"
+import { PoolOwnerActions } from "./pool-owner-actions"
 import { PoolRequestsPanel } from "./pool-requests-panel"
 
 /** Seats one person can ask for: their own plus a few friends. */
@@ -151,7 +152,14 @@ export function JoinPoolPanel({ pool }: { pool: Pool }) {
   const isOwner = user?.externalId === pool.ownerId
   const myMembership = useMyMembership(pool.externalId, { enabled: Boolean(user) && !isOwner })
 
-  if (isOwner) return <PoolRequestsPanel pool={pool} />
+  if (isOwner) {
+    return (
+      <div className="space-y-6">
+        <PoolOwnerActions pool={pool} />
+        <PoolRequestsPanel pool={pool} />
+      </div>
+    )
+  }
 
   const membership = myMembership.data
   const active =

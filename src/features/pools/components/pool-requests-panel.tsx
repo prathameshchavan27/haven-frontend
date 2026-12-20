@@ -1,5 +1,5 @@
 import * as React from "react"
-import { CheckIcon, InboxIcon } from "lucide-react"
+import { CheckIcon, InboxIcon, XIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { StatusBadge } from "@/components/shared/status-badge"
@@ -10,8 +10,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { getApiErrorMessage } from "@/lib/api-error"
 
-import { getApproveErrorMessage } from "../api/pool-errors"
-import { useApproveMember, usePoolMembers } from "../hooks/use-pools"
+import { getApproveErrorMessage, getRejectErrorMessage } from "../api/pool-errors"
+import { useApproveMember, usePoolMembers, useRejectMember } from "../hooks/use-pools"
 import type { ApprovalStatus, Pool, PoolMember } from "../types"
 
 function plural(count: number, word: string) {
@@ -70,6 +70,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export function PoolRequestsPanel({ pool }: { pool: Pool }) {
   const members = usePoolMembers(pool.externalId, { enabled: true })
   const approve = useApproveMember(pool.externalId)
+  const reject = useRejectMember(pool.externalId)
+  const busy = approve.isPending || reject.isPending
 
   const all = members.data ?? []
   const waiting = all.filter((m) => m.approvalStatus === "PENDING")
@@ -82,6 +84,15 @@ export function PoolRequestsPanel({ pool }: { pool: Pool }) {
       toast.success(`Approved ${memberLabel(member, pool.ownerId)} for ${plural(member.requestedSeats, "seat")}.`)
     } catch (error) {
       toast.error(getApproveErrorMessage(error))
+    }
+  }
+
+  async function handleReject(member: PoolMember) {
+    try {
+      await reject.mutateAsync(member.externalId)
+      toast.success(`Declined ${memberLabel(member, pool.ownerId)}'s request.`)
+    } catch (error) {
+      toast.error(getRejectErrorMessage(error))
     }
   }
 
@@ -113,6 +124,7 @@ export function PoolRequestsPanel({ pool }: { pool: Pool }) {
               const label = memberLabel(member, pool.ownerId)
               const tooMany = member.requestedSeats > pool.availableSeats
               const isApproving = approve.isPending && approve.variables === member.externalId
+              const isRejecting = reject.isPending && reject.variables === member.externalId
               const blocked = pool.status !== "OPEN" || tooMany
               return (
                 <MemberRow
@@ -121,15 +133,27 @@ export function PoolRequestsPanel({ pool }: { pool: Pool }) {
                   label={label}
                   action={
                     <div className="flex flex-col items-end gap-1">
-                      <Button
-                        size="default"
-                        onClick={() => handleApprove(member)}
-                        disabled={blocked || approve.isPending}
-                        aria-label={`Approve ${label}, ${plural(member.requestedSeats, "seat")}`}
-                      >
-                        {isApproving ? <Spinner aria-hidden /> : <CheckIcon aria-hidden />}
-                        {isApproving ? "Approving…" : "Approve"}
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => handleReject(member)}
+                          disabled={busy}
+                          aria-label={`Decline ${label}`}
+                          title="Decline"
+                        >
+                          {isRejecting ? <Spinner aria-hidden /> : <XIcon aria-hidden />}
+                        </Button>
+                        <Button
+                          size="default"
+                          onClick={() => handleApprove(member)}
+                          disabled={blocked || busy}
+                          aria-label={`Approve ${label}, ${plural(member.requestedSeats, "seat")}`}
+                        >
+                          {isApproving ? <Spinner aria-hidden /> : <CheckIcon aria-hidden />}
+                          {isApproving ? "Approving…" : "Approve"}
+                        </Button>
+                      </div>
                       {tooMany && pool.status === "OPEN" && (
                         <span className="text-xs text-muted-foreground">
                           Only {plural(pool.availableSeats, "seat")} free

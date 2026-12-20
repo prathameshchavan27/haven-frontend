@@ -64,6 +64,19 @@ export const poolsApi = {
         assertResponse(response.data, (data) => typeof data === "string" && data.length > 0)
       ),
 
+  /** Organiser only. Declines a pending request. */
+  rejectMember: (memberId: string) =>
+    apiClient
+      .patch<string>(`/v1/pool-members/${memberId}/reject`)
+      .then((response) =>
+        assertResponse(response.data, (data) => typeof data === "string" && data.length > 0)
+      ),
+
+  // Organiser only. The pool is refetched afterwards, so the body isn't used.
+  lockPool: (poolId: string) => apiClient.post(`/v1/pools/${poolId}/lock`).then(() => undefined),
+  departPool: (poolId: string) => apiClient.post(`/v1/pools/${poolId}/depart`).then(() => undefined),
+  cancelPool: (poolId: string) => apiClient.post(`/v1/pools/${poolId}/cancel`).then(() => undefined),
+
   cancelMembership: (memberId: string) =>
     apiClient
       .patch<string>(`/v1/pool-members/${memberId}/cancel`)
