@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useAuth } from "@/features/auth/hooks/auth-context"
+import { GenderIcon } from "@/features/profile/components/gender-icon"
 
 import { usePoolMembers } from "../hooks/use-pools"
 import type { Pool, PoolMember } from "../types"
@@ -56,7 +57,10 @@ export function PoolTravellersCard({ pool }: { pool: Pool }) {
                     {member.username ? Array.from(member.username)[0]?.toUpperCase() : label === "You" ? "Y" : label.at(-4)}
                   </AvatarFallback>
                 </Avatar>
-                <p className="min-w-0 flex-1 truncate text-sm font-medium">{label}</p>
+                <p className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-medium">
+                  <span className="truncate">{label}</span>
+                  <GenderIcon gender={member.gender} />
+                </p>
                 <span className="text-sm text-muted-foreground">
                   {plural(member.requestedSeats, "seat")}
                 </span>

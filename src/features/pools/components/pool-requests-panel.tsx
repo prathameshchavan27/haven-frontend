@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { GenderIcon } from "@/features/profile/components/gender-icon"
 import { getApiErrorMessage } from "@/lib/api-error"
 
 import { getApproveErrorMessage, getRejectErrorMessage } from "../api/pool-errors"
@@ -48,7 +49,10 @@ function MemberRow({
         </AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{label}</p>
+        <p className="flex items-center gap-1.5 text-sm font-medium">
+          <span className="truncate">{label}</span>
+          <GenderIcon gender={member.gender} />
+        </p>
         <p className="text-sm text-muted-foreground">{plural(member.requestedSeats, "seat")}</p>
       </div>
       {action ?? <StatusBadge status={statusBadge[member.approvalStatus]} />}

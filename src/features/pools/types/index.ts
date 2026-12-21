@@ -1,3 +1,5 @@
+import type { Gender } from "@/features/profile/genders"
+
 // Shapes of the /v1/pools and /v1/pool-members endpoints in haven-api-docs.json.
 
 export type PoolType = "TRANSPORT" | "ACTIVITY"
@@ -79,6 +81,8 @@ export interface PoolMember {
   passengerId: string
   /** Missing from older backends. */
   username?: string | null
+  /** Null for guests, for users who haven't set it, and on older backends. */
+  gender?: Gender | null
   approvalStatus: ApprovalStatus
   requestedSeats: number
 }
