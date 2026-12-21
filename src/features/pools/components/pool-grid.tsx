@@ -4,7 +4,14 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/features/auth/hooks/auth-context"
 import { useHostelMap } from "@/features/hostels/hooks/use-hostels"
 
-import { formatDeparture, getHostelLabel, getPoolTitle, isPastDeparture } from "../format"
+import {
+  formatDeparture,
+  formatPrice,
+  getHostelLabel,
+  getPoolTime,
+  getPoolTitle,
+  isPastDeparture,
+} from "../format"
 import type { Pool, PoolStatus } from "../types"
 
 interface PoolGridProps {
@@ -44,13 +51,14 @@ export function PoolGrid({ pools, showHostel = true, busy = false }: PoolGridPro
       aria-busy={busy}
     >
       {pools.map((pool) => {
-        const departure = formatDeparture(pool.details?.departureTime)
+        const departure = formatDeparture(getPoolTime(pool))
         return (
           <li key={pool.externalId}>
             <PoolCard
               kind={pool.type === "TRANSPORT" ? "transport" : "activity"}
               title={getPoolTitle(pool)}
               status={pool.status.toLowerCase() as Lowercase<PoolStatus>}
+              price={pool.type === "ACTIVITY" ? formatPrice(pool.details?.pricePerPerson) : undefined}
               filledSeats={pool.filledSeats}
               capacity={pool.capacity}
               time={

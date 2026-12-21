@@ -20,9 +20,25 @@ export interface TransportPoolDetails {
   departureTime: string | null
 }
 
-export interface Pool {
+export interface ActivityPoolDetails {
+  /** What the group is doing, e.g. "Rafting at Shivpuri". Always set. */
+  activityName: string | null
+  /** Local time without a zone, e.g. "2026-09-20T08:30:00". */
+  activityTime: string | null
+  /** The planned stop it happens at, if linked. */
+  targetWaypointId?: string | null
+  targetWaypointName?: string | null
+  meetingPoint?: string | null
+  durationMinutes?: number | null
+  /** Informational only, in INR. */
+  pricePerPerson?: number | null
+  description?: string | null
+  /** An http or https link for booking. */
+  bookingUrl?: string | null
+}
+
+interface PoolBase {
   externalId: string
-  type: PoolType
   /** The organiser's user externalId. */
   ownerId: string
   hostelHubId: string | null
@@ -30,11 +46,22 @@ export interface Pool {
   filledSeats: number
   availableSeats: number
   status: PoolStatus
-  /** Transport details; null for activity pools, which the backend doesn't fill in yet. */
-  details: TransportPoolDetails | null
   createdAt: string
   updatedAt: string | null
 }
+
+export interface TransportPool extends PoolBase {
+  type: "TRANSPORT"
+  details: TransportPoolDetails | null
+}
+
+export interface ActivityPool extends PoolBase {
+  type: "ACTIVITY"
+  /** Null from older backends, which didn't fill activity details in. */
+  details: ActivityPoolDetails | null
+}
+
+export type Pool = TransportPool | ActivityPool
 
 export interface Page<T> {
   content: T[]
@@ -56,7 +83,7 @@ export interface PoolFilters {
 
 /**
  * Mirrors the backend's CreatePoolRequest. hostelHubId and targetWaypointId
- * are externalIds. activityId is left out until it's decided what it refers to.
+ * are externalIds.
  */
 export type CreatePoolRequest = {
   hostelHubId?: string
@@ -76,10 +103,45 @@ export type CreatePoolRequest = {
     }
   | {
       type: "ACTIVITY"
+      /** Required unless a waypoint is linked, whose name is then used. */
+      activityName: string
+      /** Must be in the future. */
       activityTime: string
-      price?: number
+      targetWaypointId?: string
+      meetingPoint?: string
+      /** At least 1. */
+      durationMinutes?: number
+      /** At least 0; INR. */
+      pricePerPerson?: number
+      /** Up to 1000 characters. */
+      description?: string
+      /** http or https only. */
+      bookingUrl?: string
     }
 )
+
+/**
+ * PATCH /v1/pools/{id}, organiser only, while OPEN or LOCKED. Left-out fields
+ * keep their value; "" clears an optional text field. Fields for the other
+ * pool type are refused with a 400, and a capacity below the seats already
+ * filled with a 409. Type, hostel and waypoint link can't change.
+ */
+export interface UpdatePoolRequest {
+  capacity?: number
+  // Shared ride
+  pickupLocation?: string
+  targetDestinationName?: string
+  vehicleCategory?: VehicleCategory
+  departureTime?: string
+  // Group activity
+  activityName?: string
+  meetingPoint?: string
+  activityTime?: string
+  durationMinutes?: number
+  pricePerPerson?: number
+  description?: string
+  bookingUrl?: string
+}
 
 export interface PoolMember {
   externalId: string

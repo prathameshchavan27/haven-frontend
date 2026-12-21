@@ -1,5 +1,5 @@
 import * as React from "react"
-import { BanIcon, FlagIcon, LockIcon } from "lucide-react"
+import { BanIcon, FlagIcon, LockIcon, PencilIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { ConfirmDialog } from "@/components/shared/confirm-dialog"
@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getTransitionErrorMessage } from "../api/pool-errors"
 import { type PoolTransition, usePoolTransition } from "../hooks/use-pools"
 import type { Pool } from "../types"
+import { EditPoolDialog } from "./edit-pool-dialog"
 
 const copy: Record<
   PoolTransition,
@@ -57,6 +58,7 @@ export function PoolOwnerActions({ pool }: { pool: Pool }) {
   const [confirming, setConfirming] = React.useState<PoolTransition | null>(null)
   // Keeps the dialog's text while it animates closed.
   const [shown, setShown] = React.useState<PoolTransition>("lock")
+  const [editing, setEditing] = React.useState(false)
 
   const actions = availableTransitions(pool)
   if (actions.length === 0) return null
@@ -91,6 +93,10 @@ export function PoolOwnerActions({ pool }: { pool: Pool }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
+        <Button variant="outline" onClick={() => setEditing(true)} disabled={transition.isPending}>
+          <PencilIcon aria-hidden />
+          Edit details
+        </Button>
         {actions.includes("lock") && (
           <Button onClick={() => open("lock")} disabled={transition.isPending}>
             <LockIcon aria-hidden />
@@ -110,6 +116,8 @@ export function PoolOwnerActions({ pool }: { pool: Pool }) {
           </Button>
         )}
       </CardContent>
+
+      <EditPoolDialog pool={pool} open={editing} onOpenChange={setEditing} />
 
       <ConfirmDialog
         open={confirming !== null}

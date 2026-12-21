@@ -3,7 +3,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { UnexpectedResponseError, getErrorStatus } from "@/lib/api-error"
 
 import { poolsApi } from "../api/pools-api"
-import type { PoolFilters } from "../types"
+import type { PoolFilters, UpdatePoolRequest } from "../types"
 
 export const POOL_PAGE_SIZE = 9
 
@@ -120,5 +120,17 @@ export function usePoolTransition(poolId: string) {
   return useMutation({
     mutationFn: (transition: PoolTransition) => transitions[transition](poolId),
     onSettled: invalidate,
+  })
+}
+
+/** Saves the organiser's edits and shows the saved pool straight away. */
+export function useUpdatePool(poolId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: UpdatePoolRequest) => poolsApi.update(poolId, body),
+    onSuccess: (pool) => {
+      queryClient.setQueryData(poolKeys.detail(poolId), pool)
+      return queryClient.invalidateQueries({ queryKey: poolKeys.lists() })
+    },
   })
 }

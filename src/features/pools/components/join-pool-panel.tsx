@@ -114,7 +114,8 @@ function JoinForm({ pool }: { pool: Pool }) {
         <Alert variant="warning">
           <CircleAlertIcon aria-hidden />
           <AlertDescription>
-            The departure time has passed. Check with the organiser before joining.
+            {pool.type === "TRANSPORT" ? "The departure time" : "The start time"} has passed. Check
+            with the organiser before joining.
           </AlertDescription>
         </Alert>
       )}
@@ -227,7 +228,9 @@ export function JoinPoolPanel({ pool }: { pool: Pool }) {
         {pool.status === "LOCKED"
           ? "This pool is full or no longer taking requests."
           : pool.status === "DEPARTED"
-            ? "This ride has already left."
+            ? pool.type === "TRANSPORT"
+              ? "This ride has already left."
+              : "This activity has already happened."
             : "The organiser cancelled this pool."}
       </p>
     )

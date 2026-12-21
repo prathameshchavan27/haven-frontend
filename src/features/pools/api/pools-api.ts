@@ -8,6 +8,7 @@ import type {
   Pool,
   PoolFilters,
   PoolMember,
+  UpdatePoolRequest,
 } from "../types"
 
 // Bodies are checked because a failed request can come back as an empty 200
@@ -32,6 +33,12 @@ export const poolsApi = {
   create: (body: CreatePoolRequest) =>
     apiClient
       .post<Pool>("/v1/pools", body)
+      .then((response) => assertResponse(response.data, isPool)),
+
+  /** Organiser only; see UpdatePoolRequest. */
+  update: (poolId: string, body: UpdatePoolRequest) =>
+    apiClient
+      .patch<Pool>(`/v1/pools/${poolId}`, body)
       .then((response) => assertResponse(response.data, isPool)),
 
   join: (poolId: string, requestedSeats: number) =>
