@@ -34,7 +34,6 @@ import {
   type CreatePoolValues,
 } from "../schemas"
 import { DestinationField } from "./destination-field"
-import { PlannedStopSelect } from "./planned-stop-select"
 
 /** Radix Select can't use "" as a value, so "not sure" gets its own. */
 const NOT_SURE = "not-sure"
@@ -142,6 +141,7 @@ export function CreatePoolForm({ defaultHostelId = "", onSubmit, onCancel }: Cre
       departureTime: "",
       activityRegion: undefined,
       activityName: "",
+      activityLocation: "",
       activityWaypointId: "",
       activityTime: "",
       durationMinutes: "",
@@ -173,6 +173,7 @@ export function CreatePoolForm({ defaultHostelId = "", onSubmit, onCancel }: Cre
             "pickupLocation",
             "destinationName",
             "activityName",
+            "activityLocation",
             "activityTime",
             "durationMinutes",
             "meetingPoint",
@@ -184,6 +185,7 @@ export function CreatePoolForm({ defaultHostelId = "", onSubmit, onCancel }: Cre
             hostelHubId: "hostelId",
             targetDestinationName: "destinationName",
             pricePerPerson: "price",
+            location: "activityLocation",
           }
         )
       ) {
@@ -319,24 +321,30 @@ export function CreatePoolForm({ defaultHostelId = "", onSubmit, onCancel }: Cre
 
           <FormField
             label="Where"
-            description="Optional. Link it to a stop travellers have planned, so it shows up there."
-            error={errors.activityWaypointId?.message}
+            required
+            description="Type any place. Choose a state to see stops travellers have planned there."
+            error={errors.activityLocation?.message}
           >
             {(controlProps) => (
               <Controller
                 control={control}
-                name="activityWaypointId"
+                name="activityLocation"
                 render={({ field }) => (
                   <Controller
                     control={control}
                     name="activityRegion"
                     render={({ field: regionField }) => (
-                      <PlannedStopSelect
+                      <DestinationField
                         region={regionField.value}
                         onRegionChange={regionField.onChange}
-                        value={field.value}
-                        onChange={field.onChange}
-                        stopProps={controlProps}
+                        name={field.value}
+                        onChange={(location, waypointId) => {
+                          field.onChange(location)
+                          setValue("activityWaypointId", waypointId)
+                        }}
+                        onBlur={field.onBlur}
+                        inputProps={controlProps}
+                        example="e.g. Beatles Ashram, Rishikesh"
                       />
                     )}
                   />

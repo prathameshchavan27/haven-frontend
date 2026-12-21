@@ -25,6 +25,8 @@ export interface ActivityPoolDetails {
   activityName: string | null
   /** Local time without a zone, e.g. "2026-09-20T08:30:00". */
   activityTime: string | null
+  /** Where it happens, typed or taken from the linked stop. */
+  location?: string | null
   /** The planned stop it happens at, if linked. */
   targetWaypointId?: string | null
   targetWaypointName?: string | null
@@ -108,6 +110,8 @@ export type CreatePoolRequest = {
       /** Must be in the future. */
       activityTime: string
       targetWaypointId?: string
+      /** Where it happens, e.g. "Beatles Ashram, Rishikesh"; max 150. */
+      location?: string
       meetingPoint?: string
       /** At least 1. */
       durationMinutes?: number
@@ -135,6 +139,7 @@ export interface UpdatePoolRequest {
   departureTime?: string
   // Group activity
   activityName?: string
+  location?: string
   meetingPoint?: string
   activityTime?: string
   durationMinutes?: number

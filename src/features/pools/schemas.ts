@@ -53,6 +53,8 @@ export const createPoolSchema = z
     // Group activity
     activityRegion: z.number().int().optional(),
     activityName: z.string().trim().max(150, "Keep the name to 150 characters or fewer."),
+    /** Where it happens; typed freely or picked from planned stops. */
+    activityLocation: z.string().trim().max(150, "Keep the place to 150 characters or fewer."),
     /** The matching planned stop's externalId, or "". */
     activityWaypointId: z.string(),
     activityTime: z.string(),
@@ -85,6 +87,7 @@ export const createPoolSchema = z
       }
     } else {
       if (!values.activityName) issue("activityName", "Say what the group is doing.")
+      if (!values.activityLocation) issue("activityLocation", "Say where it happens.")
       if (!values.activityTime) issue("activityTime", "Choose when it starts.")
       else if (!isFuture(values.activityTime)) issue("activityTime", "Choose a time in the future.")
       if (values.capacity < 2 || values.capacity > MAX_ACTIVITY_SEATS) {
@@ -128,6 +131,7 @@ export function toCreatePoolRequest(values: CreatePoolValues): CreatePoolRequest
         activityName: values.activityName,
         activityTime: toLocalDateTime(values.activityTime),
         targetWaypointId: values.activityWaypointId || undefined,
+        location: values.activityLocation,
         meetingPoint: values.meetingPoint || undefined,
         durationMinutes: values.durationMinutes ? Number(values.durationMinutes) : undefined,
         pricePerPerson: values.price ? Number(values.price) : undefined,
@@ -152,6 +156,7 @@ export function getEditPoolValues(pool: Pool) {
     vehicleCategory: "CAB" as VehicleCategory,
     departureTime: "",
     activityName: "",
+    location: "",
     meetingPoint: "",
     activityTime: "",
     durationMinutes: "",
@@ -173,6 +178,7 @@ export function getEditPoolValues(pool: Pool) {
   return {
     ...base,
     activityName: details?.activityName ?? "",
+    location: details?.location || details?.targetWaypointName || "",
     meetingPoint: details?.meetingPoint ?? "",
     activityTime: toInputDateTime(details?.activityTime),
     durationMinutes: details?.durationMinutes ? String(details.durationMinutes) : "",
@@ -200,6 +206,7 @@ export function makeEditPoolSchema(pool: Pool) {
       vehicleCategory: z.enum(["CAB", "SCOOTER"]),
       departureTime: z.string(),
       activityName: text(150, "The name"),
+      location: text(150, "The place"),
       meetingPoint: text(150, "Meeting point"),
       activityTime: z.string(),
       durationMinutes: z.string(),
@@ -240,6 +247,7 @@ export function makeEditPoolSchema(pool: Pool) {
         checkTime("departureTime", "Choose when you're leaving.")
       } else {
         if (!values.activityName) issue("activityName", "Say what the group is doing.")
+        if (!values.location) issue("location", "Say where it happens.")
         checkTime("activityTime", "Choose when it starts.")
         if (values.price && !/^\d+(\.\d{1,2})?$/.test(values.price)) {
           issue("price", "Enter an amount like 500 or 499.50.")
@@ -267,6 +275,7 @@ export function toUpdatePoolRequest(pool: Pool, values: EditPoolValues): UpdateP
     if (changed("departureTime")) body.departureTime = toLocalDateTime(values.departureTime)
   } else {
     if (changed("activityName")) body.activityName = values.activityName
+    if (changed("location")) body.location = values.location
     if (changed("meetingPoint")) body.meetingPoint = values.meetingPoint
     if (changed("activityTime")) body.activityTime = toLocalDateTime(values.activityTime)
     if (changed("durationMinutes") && values.durationMinutes) {

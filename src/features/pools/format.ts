@@ -28,7 +28,7 @@ export function getPoolDestination(pool: Pool) {
   const name =
     pool.type === "TRANSPORT"
       ? pool.details?.targetDestinationName || details?.targetWaypointName
-      : details?.targetWaypointName
+      : pool.details?.location || details?.targetWaypointName
   return name?.trim() || undefined
 }
 
