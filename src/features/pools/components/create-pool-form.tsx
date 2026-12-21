@@ -34,6 +34,7 @@ import {
   type CreatePoolValues,
 } from "../schemas"
 import { DestinationField } from "./destination-field"
+import { PlannedStopSelect } from "./planned-stop-select"
 
 /** Radix Select can't use "" as a value, so "not sure" gets its own. */
 const NOT_SURE = "not-sure"
@@ -304,32 +305,38 @@ export function CreatePoolForm({ defaultHostelId = "", onSubmit, onCancel }: Cre
         </>
       ) : (
         <>
+          <FormField label="Activity name" required error={errors.activityName?.message}>
+            {(controlProps) => (
+              <Input
+                autoComplete="off"
+                maxLength={150}
+                placeholder="e.g. White-water rafting"
+                {...controlProps}
+                {...register("activityName")}
+              />
+            )}
+          </FormField>
+
           <FormField
-            label="Activity"
-            required
-            description="Name it, or choose a state to pick a stop travellers have planned there."
-            error={errors.activityName?.message}
+            label="Where"
+            description="Optional. Link it to a stop travellers have planned, so it shows up there."
+            error={errors.activityWaypointId?.message}
           >
             {(controlProps) => (
               <Controller
                 control={control}
-                name="activityName"
+                name="activityWaypointId"
                 render={({ field }) => (
                   <Controller
                     control={control}
                     name="activityRegion"
                     render={({ field: regionField }) => (
-                      <DestinationField
+                      <PlannedStopSelect
                         region={regionField.value}
                         onRegionChange={regionField.onChange}
-                        name={field.value}
-                        onChange={(name, waypointId) => {
-                          field.onChange(name)
-                          setValue("activityWaypointId", waypointId)
-                        }}
-                        onBlur={field.onBlur}
-                        inputProps={controlProps}
-                        example="e.g. Rafting at Shivpuri"
+                        value={field.value}
+                        onChange={field.onChange}
+                        stopProps={controlProps}
                       />
                     )}
                   />

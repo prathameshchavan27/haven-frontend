@@ -80,15 +80,13 @@ function getDetailItems(pool: Pool): HostelInfoItem[] {
   const details = pool.details
   const duration = formatDuration(details?.durationMinutes)
   const price = formatPricePerPerson(details?.pricePerPerson)
-  // The activity's name already says where it is when it came from the stop.
-  const showPlace = place && place !== details?.activityName?.trim()
   return [
     ...(time ? [{ icon: ClockIcon, label: "Starts", value: time }] : []),
     ...(duration ? [{ icon: HourglassIcon, label: "Duration", value: duration }] : []),
     ...(details?.meetingPoint
       ? [{ icon: MapPinIcon, label: "Meeting point", value: details.meetingPoint }]
       : []),
-    ...(showPlace ? [{ icon: FlagIcon, label: "Place", value: place }] : []),
+    ...(place ? [{ icon: FlagIcon, label: "Where", value: place }] : []),
     ...(price ? [{ icon: IndianRupeeIcon, label: "Price", value: price }] : []),
   ]
 }

@@ -1,6 +1,6 @@
 import * as React from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { CircleAlertIcon } from "lucide-react"
+import { CircleAlertIcon, FlagIcon } from "lucide-react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
@@ -29,7 +29,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { getApiErrorMessage, getErrorStatus, getServerMessage } from "@/lib/api-error"
 import { applyServerFieldErrors } from "@/lib/form-errors"
 
-import { vehicleLabels } from "../format"
+import { getPoolDestination, vehicleLabels } from "../format"
 import { useUpdatePool } from "../hooks/use-pools"
 import {
   durationOptions,
@@ -97,6 +97,7 @@ function EditPoolForm({ pool, onDone }: { pool: Pool; onDone: () => void }) {
   const vehicle = useWatch({ control, name: "vehicleCategory" })
   const maxSeats = pool.type === "TRANSPORT" ? maxSeatsByVehicle[vehicle] : MAX_ACTIVITY_SEATS
   const minSeats = Math.max(2, pool.filledSeats)
+  const linkedStop = pool.type === "ACTIVITY" ? getPoolDestination(pool) : undefined
 
   async function submit(values: EditPoolValues) {
     setFormError(null)
@@ -198,11 +199,18 @@ function EditPoolForm({ pool, onDone }: { pool: Pool; onDone: () => void }) {
         </>
       ) : (
         <>
-          <FormField label="Activity" required error={errors.activityName?.message}>
+          <FormField label="Activity name" required error={errors.activityName?.message}>
             {(controlProps) => (
               <Input autoComplete="off" maxLength={150} {...controlProps} {...register("activityName")} />
             )}
           </FormField>
+
+          {linkedStop && (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <FlagIcon aria-hidden className="size-4" />
+              At {linkedStop}. The linked stop can't be changed.
+            </p>
+          )}
 
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField label="Starts" required error={errors.activityTime?.message}>
