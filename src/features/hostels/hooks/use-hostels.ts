@@ -16,8 +16,9 @@ export const hostelKeys = {
 // Hostel names and cities rarely change within a session.
 const hostelOptions = { staleTime: 10 * 60 * 1000 } as const
 
-export function useHostels() {
+export function useHostels({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
+    enabled,
     queryKey: hostelKeys.list(),
     queryFn: hostelsApi.list,
     select: (hostels: Hostel[]) =>

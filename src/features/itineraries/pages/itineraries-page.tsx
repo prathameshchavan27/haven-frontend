@@ -43,7 +43,9 @@ export function ItinerariesPage() {
   const { user } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get("tab")
-  const tab: Tab = tabParam === "mine" || tabParam === "places" ? tabParam : "explore"
+  // Guests have no itineraries of their own, so they get no "mine" tab.
+  const tab: Tab =
+    (tabParam === "mine" && user) || tabParam === "places" ? (tabParam as Tab) : "explore"
   const regionParam = Number(searchParams.get("region"))
   const region = Number.isInteger(regionParam) && regionParam > 0 ? regionParam : undefined
 
@@ -151,7 +153,7 @@ export function ItinerariesPage() {
         >
           <TabsList aria-label="What to browse">
             <TabsTrigger value="explore">Explore</TabsTrigger>
-            <TabsTrigger value="mine">My itineraries</TabsTrigger>
+            {user && <TabsTrigger value="mine">My itineraries</TabsTrigger>}
             <TabsTrigger value="places">Places</TabsTrigger>
           </TabsList>
         </Tabs>

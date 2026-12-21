@@ -2,6 +2,7 @@ import { ArrowRightIcon, CarIcon, MountainIcon, RouteIcon, TentTreeIcon } from "
 import { Link } from "react-router-dom"
 
 import { Button } from "@/components/ui/button"
+import { useAuthLink } from "@/features/auth/components/route-guards"
 
 function greeting(date = new Date()) {
   const hour = date.getHours()
@@ -11,8 +12,11 @@ function greeting(date = new Date()) {
   return "Good evening"
 }
 
-/** The welcome banner on the home page. */
+/** The welcome banner on the home page. Guests get no username. */
 export function HomeHero({ username }: { username?: string }) {
+  const guest = username === undefined
+  const signup = useAuthLink("signup")
+
   return (
     <section
       aria-labelledby="home-hero-title"
@@ -35,7 +39,7 @@ export function HomeHero({ username }: { username?: string }) {
         id="home-hero-title"
         className="mt-4 max-w-2xl animate-fade-up text-3xl font-semibold text-balance [--stagger-index:1] sm:text-4xl"
       >
-        Welcome back, {username ?? "traveller"}. Where to next?
+        {guest ? "Welcome to Haven. Where to next?" : `Welcome back, ${username}. Where to next?`}
       </h1>
       <p className="mt-3 max-w-xl animate-fade-up text-base text-primary-foreground/80 [--stagger-index:2]">
         Plan a day-by-day trip, share a ride with people at your hostel, or join a
@@ -43,8 +47,8 @@ export function HomeHero({ username }: { username?: string }) {
       </p>
       <div className="mt-8 flex animate-fade-up flex-wrap gap-3 [--stagger-index:3]">
         <Button asChild size="lg" variant="secondary" className="group/cta">
-          <Link to="/itineraries/new">
-            Plan a trip
+          <Link to={guest ? signup.to : "/itineraries/new"} state={guest ? signup.state : undefined}>
+            {guest ? "Sign up free" : "Plan a trip"}
             <ArrowRightIcon
               aria-hidden
               className="transition-transform duration-300 group-hover/cta:translate-x-1"

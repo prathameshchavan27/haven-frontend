@@ -1,6 +1,6 @@
 import type * as React from "react"
-import { CarIcon, LogInIcon, MapPinIcon, PlusIcon, SearchXIcon } from "lucide-react"
-import { Link, useLocation, useParams } from "react-router-dom"
+import { CarIcon, MapPinIcon, PlusIcon, SearchXIcon } from "lucide-react"
+import { Link, useParams } from "react-router-dom"
 
 import { AppHeader } from "@/components/layout/app-header"
 import { PageContainer } from "@/components/layout/page-container"
@@ -9,8 +9,7 @@ import { Section } from "@/components/layout/section"
 import { EmptyState } from "@/components/shared/empty-state"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { AccountMenu } from "@/features/auth/components/account-menu"
-import type { RedirectState } from "@/features/auth/components/route-guards"
+import { HeaderAccount } from "@/features/auth/components/header-account"
 import { useAuth } from "@/features/auth/hooks/auth-context"
 import { PoolGrid, PoolGridSkeleton } from "@/features/pools/components/pool-grid"
 import { isPastDeparture } from "@/features/pools/format"
@@ -20,26 +19,7 @@ import { sortPoolsForBoard } from "../format"
 import { isHostelNotFound, useHostelBoard, useHostelPools } from "../hooks/use-hostels"
 
 function BoardHeader() {
-  const { status } = useAuth()
-  const location = useLocation()
-
-  return (
-    <AppHeader
-      items={[]}
-      actions={
-        status === "authenticated" ? (
-          <AccountMenu />
-        ) : status === "unauthenticated" ? (
-          <Button asChild variant="outline">
-            <Link to="/login" state={{ from: location } satisfies RedirectState}>
-              <LogInIcon aria-hidden />
-              Log in
-            </Link>
-          </Button>
-        ) : null
-      }
-    />
-  )
+  return <AppHeader items={[]} actions={<HeaderAccount />} />
 }
 
 function BoardPools({ hostelId }: { hostelId: string }) {

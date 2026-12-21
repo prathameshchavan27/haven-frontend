@@ -119,12 +119,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const user = await authApi.getProfile()
       rememberSession(true)
+      // Guests may have browsed; some answers (hostels, pool members) differ once signed in.
+      queryClient.clear()
       setState({ status: "authenticated", user })
     } catch (error) {
       setAccessToken(null)
       throw error
     }
-  }, [])
+  }, [queryClient])
 
   const signup = React.useCallback(async (details: SignupRequest) => {
     await authApi.signup(details)
