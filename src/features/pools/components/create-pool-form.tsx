@@ -10,7 +10,15 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
+import { Textarea } from "@/components/ui/textarea"
 import { HostelSelect } from "@/features/hostels/components/hostel-select"
 
 import { applyServerFieldErrors } from "@/lib/form-errors"
@@ -19,11 +27,16 @@ import { getCreatePoolError } from "../api/pool-errors"
 
 import {
   createPoolSchema,
+  durationOptions,
+  MAX_ACTIVITY_DESCRIPTION,
   MAX_ACTIVITY_SEATS,
   maxSeatsByVehicle,
   type CreatePoolValues,
 } from "../schemas"
 import { DestinationField } from "./destination-field"
+
+/** Radix Select can't use "" as a value, so "not sure" gets its own. */
+const NOT_SURE = "not-sure"
 
 interface ChoiceOption<T extends string> {
   value: T
@@ -126,8 +139,15 @@ export function CreatePoolForm({ defaultHostelId = "", onSubmit, onCancel }: Cre
       destinationId: "",
       vehicleCategory: "CAB",
       departureTime: "",
+      activityRegion: undefined,
+      activityName: "",
+      activityWaypointId: "",
       activityTime: "",
+      durationMinutes: "",
+      meetingPoint: "",
       price: "",
+      description: "",
+      bookingUrl: "",
     },
   })
 
@@ -144,8 +164,26 @@ export function CreatePoolForm({ defaultHostelId = "", onSubmit, onCancel }: Cre
         applyServerFieldErrors(
           error,
           setError,
-          ["type", "capacity", "departureTime", "hostelId", "pickupLocation", "destinationName"],
-          { hostelHubId: "hostelId", targetDestinationName: "destinationName" }
+          [
+            "type",
+            "capacity",
+            "departureTime",
+            "hostelId",
+            "pickupLocation",
+            "destinationName",
+            "activityName",
+            "activityTime",
+            "durationMinutes",
+            "meetingPoint",
+            "price",
+            "description",
+            "bookingUrl",
+          ],
+          {
+            hostelHubId: "hostelId",
+            targetDestinationName: "destinationName",
+            pricePerPerson: "price",
+          }
         )
       ) {
         return
@@ -266,19 +304,130 @@ export function CreatePoolForm({ defaultHostelId = "", onSubmit, onCancel }: Cre
         </>
       ) : (
         <>
-          <FormField label="Starts" required error={errors.activityTime?.message}>
+          <FormField
+            label="Activity"
+            required
+            description="Name it, or choose a state to pick a stop travellers have planned there."
+            error={errors.activityName?.message}
+          >
             {(controlProps) => (
-              <Input type="datetime-local" min={minTime} {...controlProps} {...register("activityTime")} />
+              <Controller
+                control={control}
+                name="activityName"
+                render={({ field }) => (
+                  <Controller
+                    control={control}
+                    name="activityRegion"
+                    render={({ field: regionField }) => (
+                      <DestinationField
+                        region={regionField.value}
+                        onRegionChange={regionField.onChange}
+                        name={field.value}
+                        onChange={(name, waypointId) => {
+                          field.onChange(name)
+                          setValue("activityWaypointId", waypointId)
+                        }}
+                        onBlur={field.onBlur}
+                        inputProps={controlProps}
+                        example="e.g. Rafting at Shivpuri"
+                      />
+                    )}
+                  />
+                )}
+              />
+            )}
+          </FormField>
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            <FormField label="Starts" required error={errors.activityTime?.message}>
+              {(controlProps) => (
+                <Input type="datetime-local" min={minTime} {...controlProps} {...register("activityTime")} />
+              )}
+            </FormField>
+
+            <FormField label="How long" error={errors.durationMinutes?.message}>
+              {(controlProps) => (
+                <Controller
+                  control={control}
+                  name="durationMinutes"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value || NOT_SURE}
+                      onValueChange={(next) => field.onChange(next === NOT_SURE ? "" : next)}
+                    >
+                      <SelectTrigger {...controlProps} onBlur={field.onBlur}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={NOT_SURE}>Not sure</SelectItem>
+                        {durationOptions.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              )}
+            </FormField>
+          </div>
+
+          <FormField
+            label="Meeting point"
+            description="Where everyone gathers before it starts."
+            error={errors.meetingPoint?.message}
+          >
+            {(controlProps) => (
+              <Input
+                autoComplete="off"
+                maxLength={150}
+                placeholder="e.g. Hostel reception"
+                {...controlProps}
+                {...register("meetingPoint")}
+              />
             )}
           </FormField>
 
           <FormField
             label="Price per person (₹)"
-            description="Leave empty if it's free."
+            description="For information only; Haven doesn't take payments. Enter 0 if it's free."
             error={errors.price?.message}
           >
             {(controlProps) => (
-              <Input inputMode="decimal" autoComplete="off" placeholder="0" {...controlProps} {...register("price")} />
+              <Input inputMode="decimal" autoComplete="off" placeholder="e.g. 1200" {...controlProps} {...register("price")} />
+            )}
+          </FormField>
+
+          <FormField
+            label="Description"
+            description={`What to expect, what to bring. Up to ${MAX_ACTIVITY_DESCRIPTION} characters.`}
+            error={errors.description?.message}
+          >
+            {(controlProps) => (
+              <Textarea
+                rows={4}
+                maxLength={MAX_ACTIVITY_DESCRIPTION}
+                {...controlProps}
+                {...register("description")}
+              />
+            )}
+          </FormField>
+
+          <FormField
+            label="Booking link"
+            description="Where people can see or book it, if anywhere."
+            error={errors.bookingUrl?.message}
+          >
+            {(controlProps) => (
+              <Input
+                type="url"
+                inputMode="url"
+                autoComplete="off"
+                placeholder="https://"
+                {...controlProps}
+                {...register("bookingUrl")}
+              />
             )}
           </FormField>
         </>

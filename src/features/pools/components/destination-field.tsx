@@ -22,6 +22,8 @@ interface DestinationFieldProps {
   onBlur?: () => void
   /** Props for the text box, e.g. id and aria-invalid from FormField. */
   inputProps?: React.ComponentProps<typeof Input>
+  /** Example shown in the empty box. */
+  example?: string
 }
 
 type Option =
@@ -39,6 +41,7 @@ export function DestinationField({
   onChange,
   onBlur,
   inputProps,
+  example = "e.g. Badrinath",
 }: DestinationFieldProps) {
   const listId = React.useId()
   const places = usePlaces(region)
@@ -116,7 +119,7 @@ export function DestinationField({
         <Input
           autoComplete="off"
           maxLength={150}
-          placeholder={region === undefined ? "e.g. Badrinath" : "Type or pick a place"}
+          placeholder={region === undefined ? example : "Type or pick a place"}
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={showList}

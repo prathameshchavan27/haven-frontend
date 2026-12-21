@@ -1,10 +1,12 @@
 import {
   ArrowLeftIcon,
+  ExternalLinkIcon,
   FlagIcon,
+  HourglassIcon,
+  IndianRupeeIcon,
   BedDoubleIcon,
   CarIcon,
   ClockIcon,
-  InfoIcon,
   MapPinIcon,
   SearchXIcon,
   TicketIcon,
@@ -22,7 +24,7 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useAuth } from "@/features/auth/hooks/auth-context"
 import { useHostel } from "@/features/hostels/hooks/use-hostels"
@@ -31,15 +33,18 @@ import { getApiErrorMessage } from "@/lib/api-error"
 import { JoinPoolPanel } from "../components/join-pool-panel"
 import {
   formatDeparture,
+  formatDuration,
+  formatPricePerPerson,
   getHostelLabel,
   getPoolDestination,
+  getPoolTime,
   getPoolTitle,
   isPastDeparture,
   typeLabels,
   vehicleLabels,
 } from "../format"
 import { isPoolNotFound, usePool } from "../hooks/use-pools"
-import type { PoolStatus } from "../types"
+import type { Pool, PoolStatus } from "../types"
 
 function BackLink() {
   return (
@@ -50,6 +55,85 @@ function BackLink() {
       <ArrowLeftIcon aria-hidden className="size-4" />
       All pools
     </Link>
+  )
+}
+
+/** The rows of the details card that depend on the kind of pool. */
+function getDetailItems(pool: Pool): HostelInfoItem[] {
+  const time = formatDeparture(getPoolTime(pool))
+  const place = getPoolDestination(pool)
+
+  if (pool.type === "TRANSPORT") {
+    const details = pool.details
+    return [
+      ...(time ? [{ icon: ClockIcon, label: "Departure", value: time }] : []),
+      ...(details?.customPickupLocation
+        ? [{ icon: MapPinIcon, label: "Pickup", value: details.customPickupLocation }]
+        : []),
+      ...(place ? [{ icon: FlagIcon, label: "Destination", value: place }] : []),
+      ...(details?.vehicleCategory
+        ? [{ icon: CarIcon, label: "Vehicle", value: vehicleLabels[details.vehicleCategory] }]
+        : []),
+    ]
+  }
+
+  const details = pool.details
+  const duration = formatDuration(details?.durationMinutes)
+  const price = formatPricePerPerson(details?.pricePerPerson)
+  // The activity's name already says where it is when it came from the stop.
+  const showPlace = place && place !== details?.activityName?.trim()
+  return [
+    ...(time ? [{ icon: ClockIcon, label: "Starts", value: time }] : []),
+    ...(duration ? [{ icon: HourglassIcon, label: "Duration", value: duration }] : []),
+    ...(details?.meetingPoint
+      ? [{ icon: MapPinIcon, label: "Meeting point", value: details.meetingPoint }]
+      : []),
+    ...(showPlace ? [{ icon: FlagIcon, label: "Place", value: place }] : []),
+    ...(price ? [{ icon: IndianRupeeIcon, label: "Price", value: price }] : []),
+  ]
+}
+
+/** Only links that are plainly web links, even though the backend checks too. */
+function safeBookingUrl(value: string | null | undefined) {
+  if (!value) return undefined
+  try {
+    const url = new URL(value)
+    return url.protocol === "http:" || url.protocol === "https:" ? url.href : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** The organiser's description and booking link, when there are any. */
+function ActivityAbout({ pool }: { pool: Extract<Pool, { type: "ACTIVITY" }> }) {
+  const description = pool.details?.description?.trim()
+  const bookingUrl = safeBookingUrl(pool.details?.bookingUrl)
+  if (!description && !bookingUrl) return null
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>About this activity</h2>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {description && <p className="text-sm whitespace-pre-line">{description}</p>}
+        {bookingUrl && (
+          <div className="space-y-2">
+            <Button asChild variant="outline">
+              <a href={bookingUrl} target="_blank" rel="noopener noreferrer">
+                <ExternalLinkIcon aria-hidden />
+                Booking details
+              </a>
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              Opens {new URL(bookingUrl).hostname}. Haven doesn't handle payments.
+            </p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   )
 }
 
@@ -104,18 +188,9 @@ export function PoolDetailPage() {
     )
   }
 
-  const departure = formatDeparture(pool.details?.departureTime)
-  const destination = getPoolDestination(pool)
   const hostelLabel = getHostelLabel(hostel.data)
   const items: HostelInfoItem[] = [
-    ...(departure ? [{ icon: ClockIcon, label: "Departure", value: departure }] : []),
-    ...(pool.details?.customPickupLocation
-      ? [{ icon: MapPinIcon, label: "Pickup", value: pool.details.customPickupLocation }]
-      : []),
-    ...(destination ? [{ icon: FlagIcon, label: "Destination", value: destination }] : []),
-    ...(pool.details?.vehicleCategory
-      ? [{ icon: CarIcon, label: "Vehicle", value: vehicleLabels[pool.details.vehicleCategory] }]
-      : []),
+    ...getDetailItems(pool),
     ...(pool.hostelHubId
       ? [{ icon: BedDoubleIcon, label: "Hostel", value: hostelLabel ?? (hostel.isError ? "Unavailable" : "Loading…") }]
       : []),
@@ -160,19 +235,17 @@ export function PoolDetailPage() {
             <Alert variant="warning">
               <ClockIcon aria-hidden />
               <AlertDescription>
-                The departure time has passed, but the organiser hasn't marked this ride as departed.
+                {pool.type === "TRANSPORT"
+                  ? "The departure time has passed, but the organiser hasn't marked this ride as departed."
+                  : "The start time has passed, but the organiser hasn't marked this activity as done."}
               </AlertDescription>
             </Alert>
           )}
-          {pool.type === "ACTIVITY" && (
-            <Alert variant="info">
-              <InfoIcon aria-hidden />
-              <AlertDescription>
-                Details for group activities aren't available yet.
-              </AlertDescription>
-            </Alert>
-          )}
-          <HostelInfo title="Trip details" items={items} />
+          <HostelInfo
+            title={pool.type === "TRANSPORT" ? "Trip details" : "Activity details"}
+            items={items}
+          />
+          {pool.type === "ACTIVITY" && <ActivityAbout pool={pool} />}
           <Card>
             <CardContent>
               <CapacityIndicator filled={pool.filledSeats} capacity={pool.capacity} />
