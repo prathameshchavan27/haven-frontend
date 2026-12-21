@@ -19,12 +19,20 @@ export const statusLabels: Record<PoolStatus, string> = {
   CANCELED: "Canceled",
 }
 
-/** e.g. "Cab from BoHomes". Activity pools carry no details yet. */
+/** Where a ride goes; older pools may only have a linked stop's name. */
+export function getPoolDestination(pool: Pool) {
+  const details = pool.details
+  return (details?.targetDestinationName || details?.targetWaypointName)?.trim() || undefined
+}
+
+/** e.g. "Cab to Badrinath". Activity pools carry no details yet. */
 export function getPoolTitle(pool: Pool) {
   if (pool.type === "ACTIVITY") return "Group activity"
   const vehicle = pool.details?.vehicleCategory
     ? vehicleLabels[pool.details.vehicleCategory]
     : "Shared ride"
+  const destination = getPoolDestination(pool)
+  if (destination) return `${vehicle} to ${destination}`
   const pickup = pool.details?.customPickupLocation?.trim()
   return pickup ? `${vehicle} from ${pickup}` : vehicle
 }

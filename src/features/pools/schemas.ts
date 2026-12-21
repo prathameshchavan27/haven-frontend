@@ -23,6 +23,9 @@ export const createPoolSchema = z
     // Shared ride
     pickupLocation: z.string().trim().max(150, "Pickup must be 150 characters or fewer."),
     destinationRegion: z.number().int().optional(),
+    /** Typed freely; target_destination_name is varchar(150). */
+    destinationName: z.string().trim().max(150, "Destination must be 150 characters or fewer."),
+    /** The matching planned stop's externalId, or "". */
     destinationId: z.string(),
     vehicleCategory: z.enum(["CAB", "SCOOTER"]),
     departureTime: z.string(),
@@ -40,7 +43,7 @@ export const createPoolSchema = z
 
     if (values.type === "TRANSPORT") {
       if (!values.pickupLocation) issue("pickupLocation", "Say where everyone meets.")
-      if (!values.destinationId) issue("destinationId", "Choose where the ride is going.")
+      if (!values.destinationName) issue("destinationName", "Say where the ride is going.")
       if (!values.departureTime) issue("departureTime", "Choose when you're leaving.")
       else if (!isFuture(values.departureTime)) issue("departureTime", "Choose a time in the future.")
 
@@ -78,7 +81,8 @@ export function toCreatePoolRequest(values: CreatePoolValues): CreatePoolRequest
         ...common,
         type: "TRANSPORT",
         pickupLocation: values.pickupLocation,
-        targetWaypointId: values.destinationId,
+        targetWaypointId: values.destinationId || undefined,
+        targetDestinationName: values.destinationName,
         vehicleCategory: values.vehicleCategory,
         departureTime: toLocalDateTime(values.departureTime),
       }

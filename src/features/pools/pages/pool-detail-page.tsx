@@ -1,5 +1,6 @@
 import {
   ArrowLeftIcon,
+  FlagIcon,
   BedDoubleIcon,
   CarIcon,
   ClockIcon,
@@ -31,6 +32,7 @@ import { JoinPoolPanel } from "../components/join-pool-panel"
 import {
   formatDeparture,
   getHostelLabel,
+  getPoolDestination,
   getPoolTitle,
   isPastDeparture,
   typeLabels,
@@ -103,12 +105,14 @@ export function PoolDetailPage() {
   }
 
   const departure = formatDeparture(pool.details?.departureTime)
+  const destination = getPoolDestination(pool)
   const hostelLabel = getHostelLabel(hostel.data)
   const items: HostelInfoItem[] = [
     ...(departure ? [{ icon: ClockIcon, label: "Departure", value: departure }] : []),
     ...(pool.details?.customPickupLocation
       ? [{ icon: MapPinIcon, label: "Pickup", value: pool.details.customPickupLocation }]
       : []),
+    ...(destination ? [{ icon: FlagIcon, label: "Destination", value: destination }] : []),
     ...(pool.details?.vehicleCategory
       ? [{ icon: CarIcon, label: "Vehicle", value: vehicleLabels[pool.details.vehicleCategory] }]
       : []),

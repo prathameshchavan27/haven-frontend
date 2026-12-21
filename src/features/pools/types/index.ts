@@ -9,8 +9,12 @@ export type VehicleCategory = "CAB" | "SCOOTER"
 
 export interface TransportPoolDetails {
   customPickupLocation: string | null
-  /** The destination stop's externalId; null if that stop was deleted. */
+  /** The planned stop the ride goes to, if it was linked to one. */
   targetWaypointId: string | null
+  /** The linked stop's name; null without one. */
+  targetWaypointName?: string | null
+  /** Where the ride goes, e.g. "Badrinath". Always set by current backends. */
+  targetDestinationName?: string | null
   vehicleCategory: VehicleCategory | null
   /** Local time without a zone, e.g. "2026-09-20T08:30:00". */
   departureTime: string | null
@@ -62,7 +66,10 @@ export type CreatePoolRequest = {
   | {
       type: "TRANSPORT"
       pickupLocation: string
-      targetWaypointId: string
+      /** Optional: a destination doesn't have to be a planned stop. */
+      targetWaypointId?: string
+      /** Required without a waypoint; max 150 characters. */
+      targetDestinationName: string
       vehicleCategory: VehicleCategory
       /** Local time without a zone, e.g. "2026-12-20T09:00:00". */
       departureTime: string

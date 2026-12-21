@@ -23,7 +23,7 @@ import {
   maxSeatsByVehicle,
   type CreatePoolValues,
 } from "../schemas"
-import { DestinationSelect } from "./destination-select"
+import { DestinationField } from "./destination-field"
 
 interface ChoiceOption<T extends string> {
   value: T
@@ -122,6 +122,7 @@ export function CreatePoolForm({ defaultHostelId = "", onSubmit, onCancel }: Cre
       creatorJoining: true,
       pickupLocation: "",
       destinationRegion: undefined,
+      destinationName: "",
       destinationId: "",
       vehicleCategory: "CAB",
       departureTime: "",
@@ -140,9 +141,12 @@ export function CreatePoolForm({ defaultHostelId = "", onSubmit, onCancel }: Cre
       await onSubmit(values)
     } catch (error) {
       if (
-        applyServerFieldErrors(error, setError, ["type", "capacity", "departureTime", "hostelId"], {
-          hostelHubId: "hostelId",
-        })
+        applyServerFieldErrors(
+          error,
+          setError,
+          ["type", "capacity", "departureTime", "hostelId", "pickupLocation", "destinationName"],
+          { hostelHubId: "hostelId", targetDestinationName: "destinationName" }
+        )
       ) {
         return
       }
@@ -205,24 +209,28 @@ export function CreatePoolForm({ defaultHostelId = "", onSubmit, onCancel }: Cre
           <FormField
             label="Destination"
             required
-            description="Places come from stops travellers have planned in each region."
-            error={errors.destinationId?.message}
+            description="Type any place. Choose a state to see stops travellers have planned there."
+            error={errors.destinationName?.message}
           >
             {(controlProps) => (
               <Controller
                 control={control}
-                name="destinationId"
+                name="destinationName"
                 render={({ field }) => (
                   <Controller
                     control={control}
                     name="destinationRegion"
                     render={({ field: regionField }) => (
-                      <DestinationSelect
+                      <DestinationField
                         region={regionField.value}
                         onRegionChange={regionField.onChange}
-                        value={field.value}
-                        onChange={field.onChange}
-                        placeProps={{ ...controlProps, "aria-label": "Destination place" }}
+                        name={field.value}
+                        onChange={(name, waypointId) => {
+                          field.onChange(name)
+                          setValue("destinationId", waypointId)
+                        }}
+                        onBlur={field.onBlur}
+                        inputProps={controlProps}
                       />
                     )}
                   />
